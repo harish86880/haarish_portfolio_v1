@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Perfect Circle Challenge | Arcade</title>
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome for sleek icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Game CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient background canvas for moving particle dust -->
+  <canvas id="bg-particles"></canvas>
+
+  <!-- Main Game Container -->
+  <div class="game-container">
+    
+    <!-- Top HUD Bar -->
+    <header class="hud-bar glass-panel">
+      <div class="hud-item streak-container">
+        <span class="hud-label"><i class="fa-solid fa-fire text-neon-red"></i> Streak</span>
+        <span id="streak-val" class="hud-value text-neon-red">0</span>
+      </div>
+      <div class="hud-item logo-container">
+        <h1 class="logo-text">PERFECT <span class="accent-text text-glow">CIRCLE</span></h1>
+      </div>
+      <div class="hud-item best-score-container">
+        <span class="hud-label"><i class="fa-solid fa-trophy text-yellow"></i> Best</span>
+        <span id="best-score-val" class="hud-value text-yellow">0%</span>
+      </div>
+    </header>
+
+    <!-- Main Board (Canvas & Overlays) -->
+    <main class="board-area glass-panel">
+      
+      <!-- Theme Toggle Banner (placed at the top of the board-area) -->
+      <div class="theme-toggle-banner">
+        <button id="btn-theme-toggle" class="theme-toggle-btn">
+          <span class="toggle-track">
+            <span class="toggle-knob">
+              <i id="theme-knob-icon" class="fa-solid fa-pencil"></i>
+            </span>
+          </span>
+          <span id="theme-toggle-label" class="theme-toggle-label">Normal Mode</span>
+        </button>
+      </div>
+
+      <!-- Time Limit Progress Bar -->
+      <div class="timer-bar">
+        <div id="timer-bar-fill" class="timer-bar-fill"></div>
+      </div>
+
+      <!-- Draw Instructions Hint -->
+      <div id="draw-instruction" class="draw-instruction-overlay">
+        <i class="fa-solid fa-circle-notch fa-spin"></i>
+        <span>Trace a circle clockwise starting from the green dot</span>
+      </div>
+
+      <!-- Real-time drawing canvas -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Overlay Screen: Welcome / Intro -->
+      <div id="screen-welcome" class="overlay-screen active">
+        <div class="screen-content">
+          <div class="welcome-logo">
+            <i class="fa-solid fa-compass-drafting text-glow-pulse"></i>
+          </div>
+          <h2>CIRCLE CHALLENGE</h2>
+          <p>Test your drawing precision! Try to draw a mathematically perfect circle on the board.</p>
+          <button id="btn-start-game" class="btn btn-primary btn-glow">
+            <span>START CHALLENGE</span>
+            <i class="fa-solid fa-play"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overlay Screen: Countdown -->
+      <div id="screen-countdown" class="overlay-screen">
+        <div class="screen-content">
+          <div id="countdown-number" class="countdown-display">3</div>
+        </div>
+      </div>
+
+      <!-- Overlay Screen: Results -->
+      <div id="screen-results" class="overlay-screen">
+        <div class="screen-content results-layout">
+          
+          <!-- Score radial/percentage display -->
+          <div class="results-score-wheel">
+            <div class="wheel-svg-container">
+              <svg viewBox="0 0 100 100">
+                <circle class="score-bg-circle" cx="50" cy="50" r="45"></circle>
+                <circle id="score-fill-circle" class="score-fill-circle" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div class="wheel-text-overlay">
+                <span id="result-percent" class="result-percent-val">0%</span>
+                <span id="result-rank" class="result-rank-val">GENIN</span>
+              </div>
+            </div>
+            <p id="result-feedback" class="result-feedback-text">Nice try! Keep practicing.</p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="results-stats-panel">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-lbl"><i class="fa-solid fa-clock"></i> Time Taken</span>
+                <span id="stat-time" class="stat-val">--</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-lbl"><i class="fa-solid fa-ruler"></i> Avg Radius</span>
+                <span id="stat-radius" class="stat-val">--</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-lbl"><i class="fa-solid fa-chart-line"></i> Deviation</span>
+                <span id="stat-deviation" class="stat-val">--</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-lbl"><i class="fa-solid fa-circle-nodes"></i> Coverage</span>
+                <span id="stat-coverage" class="stat-val">--</span>
+              </div>
+            </div>
+            
+            <!-- Result actions -->
+            <div class="result-actions">
+              <button id="btn-try-again" class="btn btn-primary">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>TRY AGAIN</span>
+              </button>
+              <button id="btn-share" class="btn btn-secondary">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span>SHARE SCORE</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Sidebar Widget Panel -->
+    <aside class="sidebar">
+      
+      <!-- Widget 1: All-time Top 3 Rankings (Ranking Section) -->
+      <section class="widget glass-panel">
+        <h3 class="widget-title">
+          <i class="fa-solid fa-crown text-yellow"></i> Top 3 Rankings
+        </h3>
+        <ul id="ranking-list" class="leaderboard-list-mini">
+          <!-- Populated by JS -->
+        </ul>
+      </section>
+
+      <!-- Widget 2: Recent Attempts (Last 10 Records) -->
+      <section class="widget glass-panel">
+        <div class="widget-header">
+          <h3 class="widget-title">
+            <i class="fa-solid fa-history text-neon-red"></i> Recent Records
+          </h3>
+          <button id="btn-open-leaderboard" class="widget-action-link">View All</button>
+        </div>
+        <div class="scroll-container">
+          <ul id="recent-list" class="leaderboard-list-recent">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- Widget 3: Daily Challenge -->
+      <section class="widget glass-panel">
+        <h3 class="widget-title">
+          <i class="fa-solid fa-calendar-day text-sky"></i> Daily Challenge
+        </h3>
+        <div class="daily-challenge-box">
+          <p id="daily-challenge-desc" class="daily-desc">Loading daily challenge...</p>
+          <span id="daily-challenge-status" class="daily-status pending">PENDING</span>
+        </div>
+      </section>
+
+      <!-- Widget 4: Utility Controls & Achievements -->
+      <div class="sidebar-buttons-group">
+        <button id="btn-open-achievements" class="sidebar-action-btn">
+          <i class="fa-solid fa-award text-yellow"></i>
+          <span>Achievements</span>
+        </button>
+        <button id="btn-toggle-sound" class="sidebar-action-btn">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-green"></i>
+          <span>Sound Effects</span>
+        </button>
+        <button id="btn-back-portfolio" class="sidebar-action-btn">
+          <i class="fa-solid fa-right-from-bracket text-zinc"></i>
+          <span>Back to Portfolio</span>
+        </button>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- Sliding Drawer: Achievements -->
+  <div id="drawer-achievements" class="drawer-overlay">
+    <div class="drawer-content glass-panel">
+      <div class="drawer-header">
+        <h2><i class="fa-solid fa-award text-yellow"></i> Achievements</h2>
+        <button id="btn-close-achievements" class="drawer-close-btn">&times;</button>
+      </div>
+      <div id="achievements-list" class="drawer-scroll-body">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Transition Overlay -->
+  <div id="theme-transition-overlay" class="theme-transition-overlay">
+    <canvas id="fire-sparks-canvas"></canvas>
+    <div class="sharingan-3d-wrapper">
+      <div class="sharingan-glow-pulse"></div>
+      <div class="sharingan-eye-3d">
+        <div class="sclera-3d">
+          <div class="iris-3d">
+            <div class="iris-ring iris-ring-outer"></div>
+            <div class="iris-ring iris-ring-inner"></div>
+            <div class="tomoe-3d t3d-1"><span></span></div>
+            <div class="tomoe-3d t3d-2"><span></span></div>
+            <div class="tomoe-3d t3d-3"><span></span></div>
+            <div class="pupil-3d"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sliding Drawer: Leaderboard History -->
+  <div id="drawer-leaderboard" class="drawer-overlay">
+    <div class="drawer-content glass-panel">
+      <div class="drawer-header">
+        <h2><i class="fa-solid fa-ranking-star text-neon-red"></i> Leaderboard History</h2>
+        <button id="btn-close-leaderboard" class="drawer-close-btn">&times;</button>
+      </div>
+      <div class="drawer-scroll-body">
+        <div id="leaderboard-empty" class="leaderboard-empty-state">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <p>No attempts recorded yet. Draw a circle to register your score!</p>
+        </div>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Tier</th>
+              <th>Time</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="full-leaderboard-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Include Core Game Code -->
+  <script src="game.js"></script>
+</body>
+</html>

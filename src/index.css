@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+  }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #050505;
+    color: #F8F8F8;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #D90429;
+    color: #ffffff;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', 'Inter', sans-serif;
+    @apply tracking-tight;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D90429;
+}
+
+/* Cyber Luxury Glassmorphism Styles */
+.glass-panel {
+  background: rgba(13, 13, 13, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.glass-panel-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transform: translateY(-4px);
+}
+
+/* Cyber Glow Effects */
+.cyber-glow {
+  box-shadow: 0 0 40px rgba(217, 4, 41, 0.2);
+}
+
+.cyber-glow-strong {
+  box-shadow: 0 0 60px rgba(255, 92, 0, 0.3);
+}
+
+.text-glow {
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+.text-accent-glow {
+  text-shadow: 0 0 20px rgba(217, 4, 41, 0.6);
+}
+
+/* Cinematic Background Elements */
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.bg-blob-accent {
+  background: radial-gradient(circle, #D90429 0%, transparent 70%);
+}
+
+.bg-blob-orange {
+  background: radial-gradient(circle, #FF5C00 0%, transparent 70%);
+}
+
+.cinematic-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 40%, rgba(5, 5, 5, 0.8) 100%);
+  z-index: 10;
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  z-index: 11;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Custom animated cursor hides original cursor in desktop */
+@media (min-width: 1025px) {
+  .custom-cursor-active,
+  .custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Horizontal skill progress circle SVG styles */
+.skill-circle {
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Typography Utilities */
+.heading-xl {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  @apply font-black text-5xl md:text-7xl lg:text-9xl leading-[0.9] tracking-tighter;
+}
+
+.heading-lg {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  @apply font-bold text-4xl md:text-6xl lg:text-7xl leading-tight tracking-tight;
+}
+
+.body-elegant {
+  font-family: 'Inter', sans-serif;
+  @apply font-light text-lg md:text-xl leading-relaxed text-gray-400;
+}
+
+/* Magnetic Button Wrapper */
+.magnetic-wrap {
+  display: inline-block;
+}
+
+.clip-text {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
